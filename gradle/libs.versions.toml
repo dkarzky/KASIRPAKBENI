@@ -9,7 +9,7 @@ appcompat = "1.7.1"
 material = "1.8.0"
 activity = "1.6.1"
 constraintlayout = "2.2.1"
-firebaseBom = "31.5.0"
+firebaseBom = "33.5.1"
 recyclerview = "1.3.0"
 cardview = "1.0.0"
 drawerlayout = "1.2.0"
@@ -30,6 +30,9 @@ androidx-constraintlayout = { group = "androidx.constraintlayout", name = "const
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
+firebase-config = { group = "com.google.firebase", name = "firebase-config" }
+firebase-inappmessaging = { group = "com.google.firebase", name = "firebase-inappmessaging-display" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 
 # Additional UI libraries
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }

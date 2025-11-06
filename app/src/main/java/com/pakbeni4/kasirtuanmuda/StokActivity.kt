@@ -16,12 +16,14 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query // <--- IMPORT QUERY
 import com.pakbeni4.kasirtuanmuda.databinding.ActivityStokBinding
+import com.pakbeni4.kasirtuanmuda.utils.SharedPrefsManager
 
 class StokActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStokBinding
     private lateinit var auth: FirebaseAuth
     private lateinit var firestore: FirebaseFirestore
+    private lateinit var sharedPrefsManager: SharedPrefsManager
     private val stokList = mutableListOf<Stok>()
     private lateinit var adapter: StokAdapter
 
@@ -32,6 +34,7 @@ class StokActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
         firestore = FirebaseFirestore.getInstance()
+        sharedPrefsManager = SharedPrefsManager(this)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.title = "Stok Barang"
@@ -228,7 +231,7 @@ class StokActivity : AppCompatActivity() {
     }
 
     private fun getUserRole(): String {
-        val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-        return prefs.getString("role", "penitip") ?: "penitip"
+        // ✅ BACA DATA TERENKRIPSI DENGAN DEKRIPSI OTOMATIS
+        return sharedPrefsManager.getStringEncrypted(SharedPrefsManager.KEY_USER_ROLE, "penitip")
     }
 }

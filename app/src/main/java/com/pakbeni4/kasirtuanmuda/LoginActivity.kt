@@ -1,6 +1,5 @@
 package com.pakbeni4.kasirtuanmuda
 
-import android.content.Context // <-- IMPORT CONTEXT
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -8,12 +7,14 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.pakbeni4.kasirtuanmuda.databinding.ActivityLoginBinding
+import com.pakbeni4.kasirtuanmuda.utils.SharedPrefsManager
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
+    private lateinit var sharedPrefsManager: SharedPrefsManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,6 +23,7 @@ class LoginActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
+        sharedPrefsManager = SharedPrefsManager(this)
 
         binding.loginBtn.setOnClickListener {
             val email = binding.emailInput.text.toString().trim()
@@ -44,25 +46,24 @@ class LoginActivity : AppCompatActivity() {
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     val user = auth.currentUser
-                    user?.let { checkUserRole(it.uid) } // Langsung cek role jika user ada
+                    user?.let { checkUserRole(it.uid, email) } // Langsung cek role jika user ada
                 } else {
                     Toast.makeText(this, "Login gagal: ${task.exception?.message}", Toast.LENGTH_LONG).show()
                 }
             }
     }
 
-    private fun checkUserRole(uid: String) {
+    private fun checkUserRole(uid: String, email: String) {
         db.collection("users").document(uid).get()
             .addOnSuccessListener { document ->
                 if (document.exists()) {
-                    val role = document.getString("role")
+                    val role = document.getString("role") ?: ""
 
-                    // ✅ PERBAIKAN KRUSIAL: SIMPAN ROLE KE SHARED PREFERENCES
-                    val sharedPref = getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-                    with(sharedPref.edit()) {
-                        putString("role", role)
-                        apply()
-                    }
+                    // ✅ SIMPAN DATA USER DENGAN ENKRIPSI
+                    sharedPrefsManager.saveStringEncrypted(SharedPrefsManager.KEY_USER_ROLE, role)
+                    sharedPrefsManager.saveStringEncrypted(SharedPrefsManager.KEY_USER_EMAIL, email)
+                    sharedPrefsManager.saveStringEncrypted(SharedPrefsManager.KEY_USER_UID, uid)
+                    sharedPrefsManager.saveBoolean(SharedPrefsManager.KEY_IS_LOGGED_IN, true)
 
                     // Arahkan ke activity yang sesuai
                     when (role) {

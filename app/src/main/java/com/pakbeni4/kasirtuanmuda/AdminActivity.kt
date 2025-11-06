@@ -2,6 +2,7 @@ package com.pakbeni4.kasirtuanmuda
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.TextView
@@ -11,12 +12,18 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.installations.FirebaseInstallations
+import com.google.firebase.inappmessaging.FirebaseInAppMessaging
 import com.pakbeni4.kasirtuanmuda.databinding.ActivityAdminBinding
+import com.pakbeni4.kasirtuanmuda.utils.SharedPrefsManager
+import com.pakbeni4.kasirtuanmuda.utils.AnnouncementManager
 
 class AdminActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAdminBinding
     private lateinit var auth: FirebaseAuth
+    private lateinit var sharedPrefsManager: SharedPrefsManager
+    private lateinit var announcementManager: AnnouncementManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,12 +31,28 @@ class AdminActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         auth = FirebaseAuth.getInstance()
+        sharedPrefsManager = SharedPrefsManager(this)
+        announcementManager = AnnouncementManager(this)
+
+        // ✅ Aktifkan Firebase In-App Messaging
+        FirebaseInAppMessaging.getInstance().isAutomaticDataCollectionEnabled = true
+
+        // ✅ Log Installation ID untuk testing di Firebase Console
+        FirebaseInstallations.getInstance().id.addOnSuccessListener { installationId ->
+            Log.d("FIAM_DEBUG", "Firebase Installation ID: $installationId")
+            Log.d("FIAM_DEBUG", "Gunakan ID ini untuk Test on Device di Firebase Console")
+        }
 
         setupToolbar()
         setupNavigationDrawer()
         setupBottomNavigation()
         updateNavHeader()
         setupClickListeners()
+
+        // Tampilkan announcement setelah UI siap (Firestore based - fallback)
+        binding.root.post {
+            announcementManager.checkAndShowAnnouncement()
+        }
     }
 
     private fun setupToolbar() {
@@ -107,8 +130,14 @@ class AdminActivity : AppCompatActivity() {
             .show()
     }
 
+
     private fun performLogout() {
+        // ✅ CLEAR encrypted data dari SharedPreferences
+        sharedPrefsManager.clearAll()
+
+        // ✅ Logout dari Firebase
         auth.signOut()
+
         Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
         startActivity(Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

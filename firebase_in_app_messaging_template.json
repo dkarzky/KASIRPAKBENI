@@ -1,0 +1,87 @@
+{
+  "campaignName": "Promo Diskon 20%",
+  "description": "Contoh campaign popup promo diskon",
+
+  "style": {
+    "messageType": "MODAL",
+    "title": {
+      "text": "🎉 Promo Spesial Hari Ini!"
+    },
+    "body": {
+      "text": "Dapatkan diskon 20% untuk pembelian di atas Rp 100.000!\n\nPromo berlaku sampai akhir bulan."
+    },
+    "primaryButton": {
+      "text": "OK, Mengerti",
+      "action": "DISMISS"
+    },
+    "imageUrl": "https://example.com/promo-banner.jpg",
+    "backgroundColor": "#FFFFFF",
+    "titleTextColor": "#000000",
+    "bodyTextColor": "#424242",
+    "buttonBackgroundColor": "#4CAF50",
+    "buttonTextColor": "#FFFFFF"
+  },
+
+  "targeting": {
+    "app": "Android (com.pakbeni4.kasirtuanmuda)",
+    "users": "All users",
+    "userProperties": [],
+    "audiences": []
+  },
+
+  "scheduling": {
+    "startDate": "2025-11-06T00:00:00Z",
+    "endDate": "2025-11-30T23:59:59Z",
+    "trigger": "ON_APP_LAUNCH",
+    "frequency": {
+      "type": "ONCE_PER_USER",
+      "limit": 1
+    }
+  },
+
+  "conversionEvents": [],
+
+  "additionalOptions": {
+    "name": "Promo Nov 2025",
+    "labels": ["promo", "diskon", "november"]
+  },
+
+  "notes": {
+    "important": [
+      "Trigger HARUS 'ON_APP_LAUNCH' agar popup muncul saat buka aplikasi",
+      "Frequency 'ONCE_PER_USER' agar popup hanya muncul sekali per user",
+      "Test dulu dengan 'Test on Device' sebelum Publish",
+      "Gunakan Installation ID dari Logcat untuk testing"
+    ],
+    "tips": [
+      "Pesan singkat dan jelas (max 2-3 kalimat)",
+      "Gunakan emoji untuk menarik perhatian (tapi jangan berlebihan)",
+      "Set end date untuk promo temporary",
+      "Monitor analytics untuk melihat performa campaign"
+    ]
+  },
+
+  "examples": {
+    "promo": {
+      "title": "🎉 Promo Spesial!",
+      "body": "Diskon 20% untuk semua produk kategori Makanan. Promo berlaku sampai 31 Desember!",
+      "button": "Tutup"
+    },
+    "maintenance": {
+      "title": "⚠️ Pemeliharaan Sistem",
+      "body": "Sistem akan maintenance pada 15 Nov 2025 pukul 02.00-04.00 WIB. Mohon maaf atas ketidaknyamanannya.",
+      "button": "OK"
+    },
+    "newFeature": {
+      "title": "✨ Fitur Baru Tersedia!",
+      "body": "Sekarang Anda bisa cetak struk transaksi langsung dari aplikasi. Coba sekarang!",
+      "button": "OK, Mengerti"
+    },
+    "announcement": {
+      "title": "📢 Pengumuman Penting",
+      "body": "Aplikasi akan diupdate dengan fitur baru minggu depan. Stay tuned!",
+      "button": "Tutup"
+    }
+  }
+}
+

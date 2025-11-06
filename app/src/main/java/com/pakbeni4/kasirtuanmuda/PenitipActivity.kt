@@ -19,11 +19,13 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.pakbeni4.kasirtuanmuda.database.FirestoreCollections
 import com.pakbeni4.kasirtuanmuda.database.ProductModel
+import com.pakbeni4.kasirtuanmuda.utils.AnnouncementManager
 
 class PenitipActivity : AppCompatActivity() {
 
     private lateinit var firestore: FirebaseFirestore
     private lateinit var auth: FirebaseAuth
+    private lateinit var announcementManager: AnnouncementManager
 
     private lateinit var etProductName: EditText
     private lateinit var etProductPrice: EditText
@@ -41,6 +43,7 @@ class PenitipActivity : AppCompatActivity() {
 
         firestore = FirebaseFirestore.getInstance()
         auth = FirebaseAuth.getInstance()
+        announcementManager = AnnouncementManager(this)
 
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -49,6 +52,11 @@ class PenitipActivity : AppCompatActivity() {
         initViews()
         setupListeners()
         loadMyProducts()
+
+        // Tampilkan announcement setelah UI siap
+        findViewById<View>(android.R.id.content).post {
+            announcementManager.checkAndShowAnnouncement()
+        }
     }
 
     // ... (Fungsi lainnya tetap sama)

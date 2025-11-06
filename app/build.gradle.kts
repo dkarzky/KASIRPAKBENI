@@ -47,6 +47,9 @@ dependencies {
     // Firebase (using version catalog)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.inappmessaging)
+    implementation(libs.firebase.analytics)
 
     // UI & AndroidX (using version catalog)
     implementation(libs.androidx.recyclerview)

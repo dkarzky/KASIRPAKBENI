@@ -3,7 +3,7 @@ package com.pakbeni4.kasirtuanmuda
 import com.google.firebase.firestore.PropertyName
 
 data class Stok(
-    // Properti 'id' tidak perlu anotasi karena kita mengisinya secara manual dari doc.id
+    // Properti 'id' tidak perlugfhgfhgf anotasi karena kita mengisinya secara manual dari doc.id
     val id: String = "",
 
     @get:PropertyName("namaProduk") @set:PropertyName("namaProduk")

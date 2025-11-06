@@ -1,0 +1,26 @@
+{
+  "announcements": [
+    {
+      "title": "Selamat Datang!",
+      "message": "Terima kasih telah menggunakan Aplikasi Kasir Pak Beni. Semoga membantu usaha Anda!",
+      "isActive": true,
+      "showOnce": true,
+      "createdAt": "2025-11-06T10:00:00Z"
+    },
+    {
+      "title": "Promo Spesial!",
+      "message": "Dapatkan diskon 20% untuk pembelian di atas Rp 100.000! Promo berlaku hingga akhir bulan.",
+      "isActive": true,
+      "showOnce": false,
+      "createdAt": "2025-11-06T09:00:00Z"
+    },
+    {
+      "title": "Pemeliharaan Sistem",
+      "message": "Sistem akan mengalami pemeliharaan pada tanggal 15 November 2025 pukul 02.00 - 04.00 WIB.",
+      "isActive": false,
+      "showOnce": true,
+      "createdAt": "2025-11-05T10:00:00Z"
+    }
+  ]
+}
+

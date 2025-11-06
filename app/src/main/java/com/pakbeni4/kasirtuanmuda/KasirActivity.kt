@@ -20,11 +20,13 @@ import com.pakbeni4.kasirtuanmuda.database.FirestoreCollections
 import com.pakbeni4.kasirtuanmuda.database.ProductModel
 import com.pakbeni4.kasirtuanmuda.database.TransactionItem
 import com.pakbeni4.kasirtuanmuda.database.TransactionModel
+import com.pakbeni4.kasirtuanmuda.utils.AnnouncementManager
 
 class KasirActivity : AppCompatActivity() {
 
     private lateinit var firestore: FirebaseFirestore
     private lateinit var auth: FirebaseAuth
+    private lateinit var announcementManager: AnnouncementManager
 
     private lateinit var rvProdukKasir: RecyclerView
     private lateinit var listOrderItems: ListView
@@ -43,6 +45,7 @@ class KasirActivity : AppCompatActivity() {
 
         firestore = FirebaseFirestore.getInstance()
         auth = FirebaseAuth.getInstance()
+        announcementManager = AnnouncementManager(this)
 
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -53,6 +56,11 @@ class KasirActivity : AppCompatActivity() {
 
         btnCompleteOrder.setOnClickListener {
             completeOrder()
+        }
+
+        // Tampilkan announcement setelah UI siap
+        findViewById<View>(android.R.id.content).post {
+            announcementManager.checkAndShowAnnouncement()
         }
     }
 
