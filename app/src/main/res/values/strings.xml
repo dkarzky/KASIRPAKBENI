@@ -3,4 +3,28 @@
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="avatar">Avatar</string>
+
+    <!-- Kasir Activity Strings -->
+    <string name="pencarian_filter">Pencarian &amp; Filter</string>
+    <string name="nama_customer">Nama Customer</string>
+    <string name="kategori">Kategori: </string>
+    <string name="cari_produk">Cari produk…</string>
+    <string name="jenis_pesanan">Jenis Pesanan:</string>
+    <string name="dine_in">Dine In</string>
+    <string name="takeaway">Takeaway</string>
+    <string name="delivery">Delivery</string>
+    <string name="tambah_item">Tambah Item</string>
+    <string name="selesai">Selesai</string>
+    <string name="new_order">Pesanan Baru</string>
+
+    <!-- Transaction Activity Strings -->
+    <string name="filter_pencarian">Filter &amp; Pencarian</string>
+    <string name="status">Status: </string>
+    <string name="cari_nama_customer">Cari nama customer…</string>
+    <string name="filter_pembayaran">Filter Pembayaran: </string>
+    <string name="tunai">Tunai</string>
+    <string name="kartu">Kartu</string>
+    <string name="transfer">Transfer</string>
+    <string name="metode_pembayaran_baru">Metode Pembayaran Baru:</string>
+    <string name="add_transaction">Tambah Transaksi</string>
 </resources>

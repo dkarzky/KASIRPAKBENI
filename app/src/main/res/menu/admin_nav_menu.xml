@@ -7,6 +7,10 @@
             android:icon="@drawable/ic_dashboard"
             android:title="Dashboard Utama" />
         <item
+            android:id="@+id/nav_stok"
+            android:icon="@drawable/ic_inventory"
+            android:title="Stok Barang" />
+        <item
             android:id="@+id/nav_kelola_user"
             android:icon="@drawable/ic_person"
             android:title="Kelola User" />

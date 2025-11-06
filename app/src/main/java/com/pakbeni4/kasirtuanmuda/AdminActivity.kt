@@ -2,14 +2,16 @@ package com.pakbeni4.kasirtuanmuda
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.pakbeni4.kasirtuanmuda.databinding.ActivityAdminBinding
-import com.pakbeni4.kasirtuanmuda.databinding.NavHeaderBinding
 
 class AdminActivity : AppCompatActivity() {
 
@@ -23,8 +25,19 @@ class AdminActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
 
-        // Setup Toolbar dan Sidebar
+        setupToolbar()
+        setupNavigationDrawer()
+        setupBottomNavigation()
+        updateNavHeader()
+        setupClickListeners()
+    }
+
+    private fun setupToolbar() {
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.title = "Dashboard Admin"
+    }
+
+    private fun setupNavigationDrawer() {
         val toggle = ActionBarDrawerToggle(
             this,
             binding.drawerLayout,
@@ -35,54 +48,93 @@ class AdminActivity : AppCompatActivity() {
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-        // Perbarui teks di header sidebar
-        updateNavHeader()
-
-        // Listener untuk item-item di sidebar
         binding.navView.setNavigationItemSelectedListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.nav_dashboard -> {
-                    supportActionBar?.title = "Dashboard Utama"
-                    binding.drawerLayout.closeDrawer(GravityCompat.START)
-                    true
-                }
-                R.id.nav_kelola_user -> {
-                    startActivity(Intent(this, KelolaUserActivity::class.java))
-                    binding.drawerLayout.closeDrawer(GravityCompat.START)
-                    true
-                }
-                R.id.nav_laporan_transaksi -> {
-                    supportActionBar?.title = "Laporan Transaksi"
-                    Toast.makeText(this, "Laporan Transaksi dipilih", Toast.LENGTH_SHORT).show()
-                    binding.drawerLayout.closeDrawer(GravityCompat.START)
-                    // TODO: Pindah ke Activity Laporan Transaksi
-                    true
-                }
-                R.id.nav_logout -> {
-                    auth.signOut()
-                    Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
-                    startActivity(Intent(this, LoginActivity::class.java))
-                    finish()
-                    true
-                }
-                else -> false
-            }
+            handleNavigationItemSelected(menuItem)
         }
     }
 
-    // Fungsi untuk memperbarui teks di header sidebar
+    private fun handleNavigationItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.nav_dashboard -> binding.drawerLayout.closeDrawer(GravityCompat.START)
+            R.id.nav_kelola_user -> startActivity(Intent(this, KelolaUserActivity::class.java))
+            R.id.nav_stok -> startActivity(Intent(this, StokActivity::class.java))
+            R.id.nav_laporan_transaksi -> Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+            R.id.nav_logout -> showLogoutDialog()
+        }
+        binding.drawerLayout.closeDrawer(GravityCompat.START)
+        return true
+    }
+
+    private fun setupBottomNavigation() {
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> Toast.makeText(this, "Dashboard", Toast.LENGTH_SHORT).show()
+                R.id.nav_users -> startActivity(Intent(this, KelolaUserActivity::class.java))
+                R.id.nav_products -> startActivity(Intent(this, StokActivity::class.java))
+                R.id.nav_reports -> Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+            }
+            true
+        }
+    }
+
+    private fun setupClickListeners() {
+        binding.btnManageUsers.setOnClickListener {
+            startActivity(Intent(this, KelolaUserActivity::class.java))
+        }
+        binding.btnViewStock.setOnClickListener {
+            startActivity(Intent(this, StokActivity::class.java))
+        }
+        binding.btnTransactionReports.setOnClickListener {
+            Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun updateNavHeader() {
         val headerView = binding.navView.getHeaderView(0)
         val tvWelcomeText: TextView = headerView.findViewById(R.id.tvWelcomeText)
         val user = auth.currentUser
-
         if (user != null) {
-            val welcomeMessage = "Selamat Datang, Admin" // Anda bisa ambil nama dari Firestore jika ada
-            tvWelcomeText.text = welcomeMessage
+            tvWelcomeText.text = "Selamat Datang, Admin"
         }
     }
 
-    // Logika untuk menutup sidebar saat tombol back ditekan
+    private fun showLogoutDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Konfirmasi Logout")
+            .setMessage("Apakah Anda yakin ingin keluar?")
+            .setPositiveButton("Ya") { _, _ -> performLogout() }
+            .setNegativeButton("Tidak", null)
+            .show()
+    }
+
+    private fun performLogout() {
+        auth.signOut()
+        Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
+        startActivity(Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.options_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_settings -> {
+                Toast.makeText(this, "Pengaturan", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.menu_help -> {
+                Toast.makeText(this, "Bantuan", Toast.LENGTH_SHORT).show()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
     override fun onBackPressed() {
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
             binding.drawerLayout.closeDrawer(GravityCompat.START)

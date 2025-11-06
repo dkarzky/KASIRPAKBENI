@@ -1,25 +1,24 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
     id("com.google.gms.google-services")
-    id("org.jetbrains.kotlin.android")
-
 }
 
 android {
     namespace = "com.pakbeni4.kasirtuanmuda"
-    compileSdk = 36
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.pakbeni4.kasirtuanmuda"
-        minSdk = 29
-        targetSdk = 36
+        minSdk = 26
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildFeatures{
+    buildFeatures {
         viewBinding = true
     }
 
@@ -42,19 +41,26 @@ android {
 }
 
 dependencies {
-    implementation(platform("com.google.firebase:firebase-bom:34.3.0"))
-    implementation("com.google.android.material:material:1.10.0")
-    implementation("com.google.android.material:material:1.5.0")
-    implementation ("com.google.firebase:firebase-functions:22.0.1")
-    implementation("androidx.cardview:cardview:1.0.0")
-// atau versi terbaru
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-firestore")
+    // Firebase BoM for version management (Java 8 compatible)
+    implementation(platform(libs.firebase.bom))
+
+    // Firebase (using version catalog)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+
+    // UI & AndroidX (using version catalog)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.cardview)
+    implementation(libs.androidx.drawerlayout)
+    implementation(libs.androidx.coordinatorlayout)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+
+    // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

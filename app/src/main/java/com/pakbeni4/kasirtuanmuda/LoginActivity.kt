@@ -1,5 +1,6 @@
 package com.pakbeni4.kasirtuanmuda
 
+import android.content.Context // <-- IMPORT CONTEXT
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -43,18 +44,7 @@ class LoginActivity : AppCompatActivity() {
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     val user = auth.currentUser
-                    if (user != null) {
-                        // MEMERIKSA APAKAH EMAIL SUDAH DIVERIFIKASI
-                        if (user.isEmailVerified) {
-                            val uid = user.uid
-                            checkUserRole(uid)
-                        } else {
-                            Toast.makeText(this, "Login gagal: Email Anda belum diverifikasi.", Toast.LENGTH_LONG).show()
-                            auth.signOut() // Logout pengguna agar tidak bisa masuk
-                        }
-                    } else {
-                        Toast.makeText(this, "Login berhasil, tetapi user tidak ditemukan", Toast.LENGTH_LONG).show()
-                    }
+                    user?.let { checkUserRole(it.uid) } // Langsung cek role jika user ada
                 } else {
                     Toast.makeText(this, "Login gagal: ${task.exception?.message}", Toast.LENGTH_LONG).show()
                 }
@@ -66,13 +56,22 @@ class LoginActivity : AppCompatActivity() {
             .addOnSuccessListener { document ->
                 if (document.exists()) {
                     val role = document.getString("role")
+
+                    // ✅ PERBAIKAN KRUSIAL: SIMPAN ROLE KE SHARED PREFERENCES
+                    val sharedPref = getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+                    with(sharedPref.edit()) {
+                        putString("role", role)
+                        apply()
+                    }
+
+                    // Arahkan ke activity yang sesuai
                     when (role) {
                         "admin" -> startActivity(Intent(this, AdminActivity::class.java))
                         "kasir" -> startActivity(Intent(this, KasirActivity::class.java))
-                        "penitip" -> startActivity(Intent(this, PenitipActivity::class.java))
+                        "penitip" -> startActivity(Intent(this, StokActivity::class.java)) // Penitip langsung ke StokActivity
                         else -> Toast.makeText(this, "Role tidak dikenali: $role", Toast.LENGTH_SHORT).show()
                     }
-                    finish()
+                    finish() // Tutup LoginActivity setelah berhasil
                 } else {
                     Toast.makeText(this, "Data user tidak ditemukan di Firestore", Toast.LENGTH_SHORT).show()
                 }

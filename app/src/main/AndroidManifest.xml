@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- INTERNET permission (dibutuhkan untuk Firebase) -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -14,6 +13,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KasirTuanMuda">
 
+        <!-- LoginActivity sebagai launcher -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
@@ -23,10 +23,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Activity lain -->
         <activity android:name=".AdminActivity" android:exported="false" />
         <activity android:name=".KasirActivity" android:exported="false" />
         <activity android:name=".PenitipActivity" android:exported="false" />
         <activity android:name=".RegisterActivity" android:exported="false" />
-        <activity android:name=".KelolaUserActivity" />
+        <activity android:name=".StokActivity" android:exported="false" />
+        <activity android:name=".KelolaUserActivity" android:exported="false" />
+        <activity android:name=".ProductFormActivity" android:exported="false" />
+        <activity android:name=".TransactionActivity" android:exported="false" />
+
     </application>
+
 </manifest>
