@@ -34,6 +34,30 @@
         android:text="Belum ada data stok"
         android:layout_gravity="center" />
 
+    <!-- Button Fix Data - Klik sekali untuk fix semua produk -->
+    <Button
+        android:id="@+id/btn_fix_data"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="16dp"
+        android:text=" FIX DATA"
+        android:backgroundTint="#FF9800"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"/>
+
+    <!-- Button Test Encrypt - Test enkripsi/dekripsi produk -->
+    <Button
+        android:id="@+id/btn_test_encrypt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center"
+        android:layout_margin="16dp"
+        android:text=" TEST"
+        android:backgroundTint="#2196F3"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"/>
+
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_stok"
         android:layout_width="wrap_content"

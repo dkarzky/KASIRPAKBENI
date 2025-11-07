@@ -1,6 +1,8 @@
 package com.pakbeni4.kasirtuanmuda
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -28,6 +30,8 @@ class KasirActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var announcementManager: AnnouncementManager
 
+    private var currentUserName: String = ""
+
     private lateinit var rvProdukKasir: RecyclerView
     private lateinit var listOrderItems: ListView
     private lateinit var tvTotalHarga: TextView
@@ -51,6 +55,7 @@ class KasirActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
 
         initViews()
+        loadCurrentUserName()
         setupRecyclerView()
         loadProducts()
 
@@ -85,6 +90,10 @@ class KasirActivity : AppCompatActivity() {
 
         popup.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.popup_view_transactions -> {
+                    startActivity(Intent(this, TransactionActivity::class.java))
+                    true
+                }
                 R.id.popup_clear_order -> {
                     clearOrder()
                     Toast.makeText(this, "Pesanan dibersihkan", Toast.LENGTH_SHORT).show()
@@ -120,20 +129,47 @@ class KasirActivity : AppCompatActivity() {
         firestore.collection(FirestoreCollections.PRODUCTS)
             .addSnapshotListener { snapshots, e ->
                 if (e != null) {
+                    Log.e("KasirActivity", "Error loading products", e)
+                    Toast.makeText(this, "Error loading products: ${e.message}", Toast.LENGTH_SHORT).show()
                     return@addSnapshotListener
                 }
+
                 allProducts.clear()
+                var loadedCount = 0
+                var stockCount = 0
+
                 snapshots?.forEach { doc ->
-                    allProducts.add(doc.toObject(ProductModel::class.java))
+                    val product = doc.toObject(ProductModel::class.java).copy(id = doc.id)
+                    allProducts.add(product)
+                    loadedCount++
+                    if (product.stock > 0) stockCount++
+                    Log.d("KasirActivity", "Product: ${product.namaProduk}, Stock: ${product.stock}, Price: ${product.price}, ID: ${product.id}")
                 }
+
                 stokKasirAdapter.notifyDataSetChanged()
+                Log.d("KasirActivity", "Loaded $loadedCount products, $stockCount with stock > 0")
+
+                if (allProducts.isEmpty()) {
+                    Toast.makeText(this, "Tidak ada produk tersedia", Toast.LENGTH_SHORT).show()
+                }
             }
     }
 
     private fun addProductToOrder(product: ProductModel) {
+        // Validasi stok
+        if (product.stock <= 0) {
+            Toast.makeText(this, "Stok ${product.namaProduk} habis!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val existingItem = currentOrder.find { it.productId == product.id }
 
         if (existingItem != null) {
+            // Cek apakah quantity tidak melebihi stok
+            if (existingItem.quantity >= product.stock) {
+                Toast.makeText(this, "Stok ${product.namaProduk} tidak cukup! (Tersedia: ${product.stock})", Toast.LENGTH_SHORT).show()
+                return
+            }
             existingItem.quantity++
         } else {
             val newItem = TransactionItem(
@@ -144,6 +180,8 @@ class KasirActivity : AppCompatActivity() {
             )
             currentOrder.add(newItem)
         }
+
+        Toast.makeText(this, "${product.namaProduk} ditambahkan", Toast.LENGTH_SHORT).show()
         updateOrderUI()
     }
 
@@ -166,6 +204,7 @@ class KasirActivity : AppCompatActivity() {
         val transaction = TransactionModel(
             id = firestore.collection(FirestoreCollections.TRANSACTIONS).document().id,
             cashierId = auth.currentUser?.uid ?: "",
+            cashierName = currentUserName,
             items = currentOrder,
             totalAmount = currentOrder.sumOf { it.price * it.quantity },
             createdAt = System.currentTimeMillis()
@@ -193,5 +232,19 @@ class KasirActivity : AppCompatActivity() {
     private fun clearOrder() {
         currentOrder.clear()
         updateOrderUI()
+    }
+
+    private fun loadCurrentUserName() {
+        val userId = auth.currentUser?.uid ?: return
+        firestore.collection(FirestoreCollections.USERS)
+            .document(userId)
+            .get()
+            .addOnSuccessListener { document ->
+                currentUserName = document.getString("name") ?: auth.currentUser?.email ?: "Unknown"
+            }
+            .addOnFailureListener { e ->
+                currentUserName = auth.currentUser?.email ?: "Unknown"
+                Log.e("KasirActivity", "Error loading user name: ${e.message}")
+            }
     }
 }

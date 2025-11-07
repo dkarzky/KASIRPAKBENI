@@ -31,6 +31,7 @@ data class ProductModel(
 data class TransactionModel(
     val id: String = "",
     @get:PropertyName("cashierId") @set:PropertyName("cashierId") var cashierId: String = "",
+    @get:PropertyName("cashierName") @set:PropertyName("cashierName") var cashierName: String = "",
     @get:PropertyName("items") @set:PropertyName("items") var items: List<TransactionItem> = emptyList(),
     @get:PropertyName("totalAmount") @set:PropertyName("totalAmount") var totalAmount: Double = 0.0,
     @get:PropertyName("createdAt") @set:PropertyName("createdAt") var createdAt: Long = 0L

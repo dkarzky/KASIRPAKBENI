@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
@@ -81,7 +82,7 @@ class AdminActivity : AppCompatActivity() {
             R.id.nav_dashboard -> binding.drawerLayout.closeDrawer(GravityCompat.START)
             R.id.nav_kelola_user -> startActivity(Intent(this, KelolaUserActivity::class.java))
             R.id.nav_stok -> startActivity(Intent(this, StokActivity::class.java))
-            R.id.nav_laporan_transaksi -> Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+            R.id.nav_laporan_transaksi -> startActivity(Intent(this, TransactionActivity::class.java))
             R.id.nav_logout -> showLogoutDialog()
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START)
@@ -94,7 +95,7 @@ class AdminActivity : AppCompatActivity() {
                 R.id.nav_home -> Toast.makeText(this, "Dashboard", Toast.LENGTH_SHORT).show()
                 R.id.nav_users -> startActivity(Intent(this, KelolaUserActivity::class.java))
                 R.id.nav_products -> startActivity(Intent(this, StokActivity::class.java))
-                R.id.nav_reports -> Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+                R.id.nav_reports -> startActivity(Intent(this, TransactionActivity::class.java))
             }
             true
         }
@@ -108,7 +109,12 @@ class AdminActivity : AppCompatActivity() {
             startActivity(Intent(this, StokActivity::class.java))
         }
         binding.btnTransactionReports.setOnClickListener {
-            Toast.makeText(this, "Fitur Laporan dalam pengembangan", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, TransactionActivity::class.java))
+        }
+
+        // Tombol Test & Migration (untuk debugging)
+        findViewById<View>(R.id.btn_product_test)?.setOnClickListener {
+            startActivity(Intent(this, ProductTestActivity::class.java))
         }
     }
 

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -14,7 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query // <--- IMPORT QUERY
+import com.google.firebase.firestore.Query
 import com.pakbeni4.kasirtuanmuda.databinding.ActivityStokBinding
 import com.pakbeni4.kasirtuanmuda.utils.SharedPrefsManager
 
@@ -42,6 +43,202 @@ class StokActivity : AppCompatActivity() {
         setupRecyclerView()
         loadStokData()
         setupFab()
+        setupFixDataButton() // ✅ Tambahkan ini
+    }
+
+    // ✅ FUNGSI SEDERHANA UNTUK FIX DATA
+    private fun setupFixDataButton() {
+        val btnFixData = findViewById<Button>(R.id.btn_fix_data)
+        btnFixData?.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("🔧 Fix Data Produk")
+                .setMessage("Ini akan menambahkan field 'stock' dan 'price' ke semua produk.\n\nLanjutkan?")
+                .setPositiveButton("Ya, FIX!") { _, _ ->
+                    fixAllProductData()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+
+        // ✅ TOMBOL TEST ENKRIPSI/DEKRIPSI
+        val btnTestEncrypt = findViewById<Button>(R.id.btn_test_encrypt)
+        btnTestEncrypt?.setOnClickListener {
+            testEncryptDecrypt()
+        }
+    }
+
+    // ✅ TEST ENKRIPSI/DEKRIPSI - INTERAKTIF dengan pilihan!
+    private fun testEncryptDecrypt() {
+        if (stokList.isEmpty()) {
+            Toast.makeText(this, "Belum ada produk untuk di-test", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // DIALOG PILIHAN: Enkripsi atau Dekripsi
+        AlertDialog.Builder(this)
+            .setTitle("🔐 Test Enkripsi/Dekripsi")
+            .setMessage("Pilih aksi yang ingin dilakukan:")
+            .setPositiveButton("📤 ENKRIPSI") { _, _ ->
+                showEncryptDialog()
+            }
+            .setNegativeButton("📥 DEKRIPSI") { _, _ ->
+                showDecryptDialog()
+            }
+            .setNeutralButton("Batal", null)
+            .show()
+    }
+
+    // 📤 DIALOG ENKRIPSI - Pilih produk dari dropdown
+    private fun showEncryptDialog() {
+        val dialogView = LayoutInflater.from(this).inflate(android.R.layout.select_dialog_item, null)
+
+        // Buat array nama produk untuk dropdown
+        val productNames = stokList.map {
+            "${it.namaProduk} (Stok: ${it.jumlah}, Harga: Rp${it.harga.toInt()})"
+        }.toTypedArray()
+
+        var selectedIndex = 0
+
+        AlertDialog.Builder(this)
+            .setTitle("📤 Pilih Produk untuk Dienkripsi")
+            .setSingleChoiceItems(productNames, 0) { _, which ->
+                selectedIndex = which
+            }
+            .setPositiveButton("ENKRIPSI") { _, _ ->
+                val selectedProduct = stokList[selectedIndex]
+                performEncryption(selectedProduct)
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    // Proses enkripsi produk yang dipilih
+    private fun performEncryption(produk: Stok) {
+        val cryptoManager = com.pakbeni4.kasirtuanmuda.utils.CryptoManager()
+        val dataAsli = "Produk: ${produk.namaProduk}, Stok: ${produk.jumlah}, Harga: ${produk.harga}"
+
+        try {
+            val encrypted = cryptoManager.encrypt(dataAsli)
+
+            // Dialog hasil dengan opsi copy
+            val resultView = LayoutInflater.from(this).inflate(android.R.layout.simple_list_item_2, null)
+
+            AlertDialog.Builder(this)
+                .setTitle("✅ Enkripsi Berhasil!")
+                .setMessage(
+                    "📄 Data Asli:\n$dataAsli\n\n" +
+                    "🔐 Data Terenkripsi:\n$encrypted\n\n" +
+                    "💡 Salin kode terenkripsi di atas untuk didekripsi nanti!"
+                )
+                .setPositiveButton("SALIN KODE") { _, _ ->
+                    // Copy ke clipboard
+                    val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    val clip = android.content.ClipData.newPlainText("Encrypted Data", encrypted)
+                    clipboard.setPrimaryClip(clip)
+                    Toast.makeText(this, "✅ Kode terenkripsi disalin ke clipboard!", Toast.LENGTH_LONG).show()
+                }
+                .setNegativeButton("OK", null)
+                .show()
+
+        } catch (e: Exception) {
+            Toast.makeText(this, "❌ Error: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // 📥 DIALOG DEKRIPSI - Input manual kode enkripsi
+    private fun showDecryptDialog() {
+        val input = EditText(this)
+        input.hint = "Paste kode terenkripsi di sini..."
+        input.minLines = 3
+        input.maxLines = 5
+
+        AlertDialog.Builder(this)
+            .setTitle("📥 Dekripsi Data")
+            .setMessage("Paste kode terenkripsi yang sudah disalin:")
+            .setView(input)
+            .setPositiveButton("DEKRIPSI") { _, _ ->
+                val encryptedText = input.text.toString()
+                if (encryptedText.isNotEmpty()) {
+                    performDecryption(encryptedText)
+                } else {
+                    Toast.makeText(this, "⚠️ Kode enkripsi tidak boleh kosong!", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    // Proses dekripsi kode yang di-paste
+    private fun performDecryption(encryptedText: String) {
+        val cryptoManager = com.pakbeni4.kasirtuanmuda.utils.CryptoManager()
+
+        try {
+            val decrypted = cryptoManager.decrypt(encryptedText)
+
+            AlertDialog.Builder(this)
+                .setTitle("✅ Dekripsi Berhasil!")
+                .setMessage(
+                    "🔐 Data Terenkripsi:\n${encryptedText.take(50)}...\n\n" +
+                    "📄 Data Terdekripsi:\n$decrypted"
+                )
+                .setPositiveButton("OK", null)
+                .show()
+
+        } catch (e: Exception) {
+            AlertDialog.Builder(this)
+                .setTitle("❌ Dekripsi Gagal!")
+                .setMessage(
+                    "Error: ${e.message}\n\n" +
+                    "Kemungkinan penyebab:\n" +
+                    "• Kode enkripsi tidak valid\n" +
+                    "• Kode rusak saat copy-paste\n" +
+                    "• Enkripsi dibuat di device lain"
+                )
+                .setPositiveButton("OK", null)
+                .show()
+        }
+    }
+
+    // ✅ FUNGSI FIX SEMUA PRODUK - SUPER SIMPLE!
+    private fun fixAllProductData() {
+        val progressDialog = android.app.ProgressDialog(this).apply {
+            setMessage("Memperbaiki data produk...")
+            setCancelable(false)
+            show()
+        }
+
+        firestore.collection("products").get()
+            .addOnSuccessListener { snapshot ->
+                var fixed = 0
+                val total = snapshot.documents.size
+
+                snapshot.documents.forEach { doc ->
+                    val jumlah = doc.getLong("jumlah")?.toInt() ?: 0
+                    val harga = doc.getDouble("harga") ?: 0.0
+
+                    // Update dengan field baru
+                    doc.reference.update(
+                        mapOf(
+                            "stock" to jumlah,
+                            "price" to harga
+                        )
+                    ).addOnSuccessListener {
+                        fixed++
+                        if (fixed == total) {
+                            progressDialog.dismiss()
+                            Toast.makeText(
+                                this,
+                                "✅ Berhasil fix $fixed produk!\nSilakan cek di Kasir.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                progressDialog.dismiss()
+                Toast.makeText(this, "❌ Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
     }
 
     private fun loadStokData() {
@@ -160,13 +357,27 @@ class StokActivity : AppCompatActivity() {
             return
         }
 
+         // Buat map dengan kedua field 'jumlah' dan 'stock' untuk kompatibilitas
+        val productData = hashMapOf(
+            "namaProduk" to stok.namaProduk,
+            "jumlah" to stok.jumlah,
+            "stock" to stok.jumlah, // ✅ Tambah field 'stock' juga
+            "harga" to stok.harga,
+            "price" to stok.harga, // ✅ Tambah field 'price' juga untuk ProductModel
+            "minimalStok" to stok.minimalStok,
+            "jenis" to stok.jenis,
+            "penitipId" to stok.penitipId,
+            "supplierId" to stok.penitipId // ✅ Untuk ProductModel
+        )
+
         firestore.collection("products").document(stok.id)
-            .set(stok)
+            .set(productData)
             .addOnSuccessListener {
                 Toast.makeText(this, "Stok baru berhasil ditambahkan", Toast.LENGTH_SHORT).show()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show() }
+                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun showManagementDialog(stok: Stok) {
@@ -208,10 +419,21 @@ class StokActivity : AppCompatActivity() {
     }
 
     private fun updateStokInFirestore(id: String, newName: String, newStock: Int) {
+        // Update kedua field 'jumlah' dan 'stock' untuk kompatibilitas
+        val updates = hashMapOf<String, Any>(
+            "namaProduk" to newName,
+            "jumlah" to newStock,
+            "stock" to newStock // ✅ Update field 'stock' juga
+        )
+
         firestore.collection("products").document(id)
-            .update(mapOf("namaProduk" to newName, "jumlah" to newStock))
-            .addOnSuccessListener { Toast.makeText(this, "Stok berhasil diupdate", Toast.LENGTH_SHORT).show() }
-            .addOnFailureListener { e -> Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show() }
+            .update(updates)
+            .addOnSuccessListener {
+                Toast.makeText(this, "Stok berhasil diupdate", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun showDeleteConfirmation(stok: Stok) {

@@ -54,6 +54,14 @@
                     android:layout_height="wrap_content"
                     android:text="Laporan Transaksi"/>
 
+                <Button
+                    android:id="@+id/btn_product_test"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🔧 Product Test &amp; Migration"
+                    android:backgroundTint="#FF5722"
+                    android:textColor="#FFFFFF"/>
+
             </LinearLayout>
 
         </FrameLayout>

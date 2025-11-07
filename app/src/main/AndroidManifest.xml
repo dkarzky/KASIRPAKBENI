@@ -32,6 +32,7 @@
         <activity android:name=".KelolaUserActivity" android:exported="false" />
         <activity android:name=".ProductFormActivity" android:exported="false" />
         <activity android:name=".TransactionActivity" android:exported="false" />
+         <activity android:name=".ProductTestActivity" android:exported="false" />
 
     </application>
 
